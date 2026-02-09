@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forex Profit & Loss Calculator</title>
+    <style>
+        :root {
+            --bg-primary: #0f1923;
+            --bg-secondary: #1a2733;
+            --bg-card: #1e2d3d;
+            --accent: #00c896;
+            --accent-hover: #00e6ac;
+            --danger: #ff4757;
+            --danger-hover: #ff6b7a;
+            --text-primary: #e8edf2;
+            --text-secondary: #8899a6;
+            --border: #2d4050;
+            --profit: #00c896;
+            --loss: #ff4757;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent), #007a5e);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .logo h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .logo h1 span {
+            color: var(--accent);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title .icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .icon-budget { background: rgba(0, 200, 150, 0.15); color: var(--accent); }
+        .icon-trade { background: rgba(52, 152, 219, 0.15); color: #3498db; }
+        .icon-result { background: rgba(241, 196, 15, 0.15); color: #f1c40f; }
+        .icon-history { background: rgba(155, 89, 182, 0.15); color: #9b59b6; }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .direction-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .direction-btn {
+            padding: 0.65rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .direction-btn.active-buy {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(0, 200, 150, 0.1);
+        }
+
+        .direction-btn.active-sell {
+            border-color: var(--danger);
+            color: var(--danger);
+            background: rgba(255, 71, 87, 0.1);
+        }
+
+        .direction-btn:hover {
+            border-color: var(--text-secondary);
+        }
+
+        .btn-calculate {
+            width: 100%;
+            padding: 0.85rem;
+            background: linear-gradient(135deg, var(--accent), #007a5e);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-calculate:hover {
+            opacity: 0.9;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-item {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .result-item .label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.4rem;
+        }
+
+        .result-item .value {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .result-item.main-result {
+            grid-column: 1 / -1;
+            padding: 1.25rem;
+        }
+
+        .result-item.main-result .value {
+            font-size: 1.8rem;
+        }
+
+        .value.profit { color: var(--profit); }
+        .value.loss { color: var(--loss); }
+        .value.neutral { color: var(--text-secondary); }
+
+        .risk-bar-container {
+            margin-top: 0.75rem;
+        }
+
+        .risk-bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.3rem;
+        }
+
+        .risk-bar {
+            height: 8px;
+            background: var(--bg-primary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .risk-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        .history-section {
+            grid-column: 1 / -1;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .history-table thead th {
+            text-align: left;
+            padding: 0.6rem 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .history-table tbody td {
+            padding: 0.65rem 0.75rem;
+            border-bottom: 1px solid rgba(45, 64, 80, 0.5);
+        }
+
+        .history-table tbody tr:hover {
+            background: rgba(0, 200, 150, 0.03);
+        }
+
+        .badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .badge-buy {
+            background: rgba(0, 200, 150, 0.15);
+            color: var(--accent);
+        }
+
+        .badge-sell {
+            background: rgba(255, 71, 87, 0.15);
+            color: var(--danger);
+        }
+
+        .btn-clear-history {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-clear-history:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .empty-history {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .summary-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .summary-item {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            padding: 0.75rem;
+            text-align: center;
+        }
+
+        .summary-item .s-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .summary-item .s-value {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-top: 0.2rem;
+        }
+
+        .btn-delete-row {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0.1rem 0.3rem;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .btn-delete-row:hover {
+            color: var(--danger);
+            background: rgba(255, 71, 87, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .history-section {
+                grid-column: 1;
+            }
+            .summary-bar {
+                grid-template-columns: 1fr 1fr;
+            }
+            header {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <div class="logo-icon">FX</div>
+            <h1>Forex <span>P&L</span> Calculator</h1>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Budget & Trade Parameters -->
+        <div class="card">
+            <div class="card-title">
+                <div class="icon icon-budget">$</div>
+                Budget & Paramètres
+            </div>
+
+            <div class="form-group">
+                <label>Budget d'investissement (USD)</label>
+                <input type="number" id="budget" placeholder="Ex: 10000" value="10000" min="0" step="100">
+            </div>
+
+            <div class="form-group">
+                <label>Paire de devises</label>
+                <select id="pair">
+                    <option value="EUR/USD" data-pip="0.0001">EUR/USD</option>
+                    <option value="GBP/USD" data-pip="0.0001">GBP/USD</option>
+                    <option value="USD/JPY" data-pip="0.01">USD/JPY</option>
+                    <option value="USD/CHF" data-pip="0.0001">USD/CHF</option>
+                    <option value="AUD/USD" data-pip="0.0001">AUD/USD</option>
+                    <option value="NZD/USD" data-pip="0.0001">NZD/USD</option>
+                    <option value="USD/CAD" data-pip="0.0001">USD/CAD</option>
+                    <option value="EUR/GBP" data-pip="0.0001">EUR/GBP</option>
+                    <option value="EUR/JPY" data-pip="0.01">EUR/JPY</option>
+                    <option value="GBP/JPY" data-pip="0.01">GBP/JPY</option>
+                    <option value="XAU/USD" data-pip="0.01">XAU/USD (Or)</option>
+                </select>
+            </div>
+
+            <div class="card-title" style="margin-top: 0.5rem;">
+                <div class="icon icon-trade">&#8645;</div>
+                Paramètres du Trade
+            </div>
+
+            <label style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.4rem; display: block;">Direction</label>
+            <div class="direction-toggle">
+                <button class="direction-btn active-buy" id="btn-buy" onclick="setDirection('buy')">&#9650; ACHAT (Buy)</button>
+                <button class="direction-btn" id="btn-sell" onclick="setDirection('sell')">&#9660; VENTE (Sell)</button>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Prix d'entrée</label>
+                    <input type="number" id="entryPrice" placeholder="Ex: 1.0850" step="any">
+                </div>
+                <div class="form-group">
+                    <label>Prix de sortie</label>
+                    <input type="number" id="exitPrice" placeholder="Ex: 1.0920" step="any">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Taille du lot</label>
+                    <select id="lotType">
+                        <option value="100000">Standard (100 000)</option>
+                        <option value="10000">Mini (10 000)</option>
+                        <option value="1000">Micro (1 000)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Nombre de lots</label>
+                    <input type="number" id="lotCount" placeholder="Ex: 1" value="1" min="0.01" step="0.01">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Effet de levier</label>
+                <select id="leverage">
+                    <option value="1">1:1 (Sans levier)</option>
+                    <option value="10">1:10</option>
+                    <option value="20">1:20</option>
+                    <option value="30" selected>1:30</option>
+                    <option value="50">1:50</option>
+                    <option value="100">1:100</option>
+                    <option value="200">1:200</option>
+                    <option value="500">1:500</option>
+                </select>
+            </div>
+
+            <button class="btn-calculate" onclick="calculate()">Calculer le Profit / Perte</button>
+        </div>
+
+        <!-- Results -->
+        <div class="card">
+            <div class="card-title">
+                <div class="icon icon-result">&#9733;</div>
+                Résultats
+            </div>
+
+            <div class="result-item main-result">
+                <div class="label">Profit / Perte Net</div>
+                <div class="value neutral" id="res-pnl">—</div>
+            </div>
+
+            <div class="results-grid">
+                <div class="result-item">
+                    <div class="label">Pips</div>
+                    <div class="value neutral" id="res-pips">—</div>
+                </div>
+                <div class="result-item">
+                    <div class="label">ROI</div>
+                    <div class="value neutral" id="res-roi">—</div>
+                </div>
+                <div class="result-item">
+                    <div class="label">Marge requise</div>
+                    <div class="value neutral" id="res-margin">—</div>
+                </div>
+                <div class="result-item">
+                    <div class="label">Valeur du pip</div>
+                    <div class="value neutral" id="res-pipval">—</div>
+                </div>
+                <div class="result-item">
+                    <div class="label">Taille de position</div>
+                    <div class="value neutral" id="res-possize">—</div>
+                </div>
+                <div class="result-item">
+                    <div class="label">Budget après trade</div>
+                    <div class="value neutral" id="res-balance">—</div>
+                </div>
+            </div>
+
+            <div class="risk-bar-container">
+                <div class="risk-bar-label">
+                    <span>Risque sur le budget</span>
+                    <span id="risk-pct">0%</span>
+                </div>
+                <div class="risk-bar">
+                    <div class="risk-bar-fill" id="risk-bar-fill" style="width: 0%; background: var(--accent);"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trade History -->
+        <div class="card history-section">
+            <div class="card-title" style="justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <div class="icon icon-history">&#9776;</div>
+                    Historique des Trades
+                </div>
+                <button class="btn-clear-history" onclick="clearHistory()">Effacer</button>
+            </div>
+
+            <div class="summary-bar" id="summary-bar" style="display: none;">
+                <div class="summary-item">
+                    <div class="s-label">Trades</div>
+                    <div class="s-value" id="sum-trades">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="s-label">P&L Total</div>
+                    <div class="s-value" id="sum-pnl">$0.00</div>
+                </div>
+                <div class="summary-item">
+                    <div class="s-label">Gagnants</div>
+                    <div class="s-value profit" id="sum-wins">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="s-label">Perdants</div>
+                    <div class="s-value loss" id="sum-losses">0</div>
+                </div>
+            </div>
+
+            <div id="history-empty" class="empty-history">
+                Aucun trade enregistré. Calculez un trade pour l'ajouter ici.
+            </div>
+
+            <div id="history-table-wrapper" style="display: none; overflow-x: auto;">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Paire</th>
+                            <th>Direction</th>
+                            <th>Entrée</th>
+                            <th>Sortie</th>
+                            <th>Lots</th>
+                            <th>Pips</th>
+                            <th>P&L</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let direction = 'buy';
+        let tradeHistory = JSON.parse(localStorage.getItem('fxTradeHistory') || '[]');
+
+        function setDirection(dir) {
+            direction = dir;
+            const btnBuy = document.getElementById('btn-buy');
+            const btnSell = document.getElementById('btn-sell');
+            btnBuy.className = 'direction-btn' + (dir === 'buy' ? ' active-buy' : '');
+            btnSell.className = 'direction-btn' + (dir === 'sell' ? ' active-sell' : '');
+        }
+
+        function getPipSize(pair) {
+            const jpyPairs = ['USD/JPY', 'EUR/JPY', 'GBP/JPY'];
+            if (jpyPairs.includes(pair)) return 0.01;
+            if (pair === 'XAU/USD') return 0.01;
+            return 0.0001;
+        }
+
+        function getPipValuePerLot(pair, lotSize, exitPrice) {
+            const pipSize = getPipSize(pair);
+            // For pairs where USD is the quote currency (EUR/USD, GBP/USD, etc.)
+            const usdQuotePairs = ['EUR/USD', 'GBP/USD', 'AUD/USD', 'NZD/USD', 'XAU/USD'];
+            if (usdQuotePairs.includes(pair)) {
+                return pipSize * lotSize;
+            }
+            // For pairs where USD is the base currency (USD/JPY, USD/CHF, USD/CAD)
+            const usdBasePairs = ['USD/JPY', 'USD/CHF', 'USD/CAD'];
+            if (usdBasePairs.includes(pair)) {
+                return (pipSize * lotSize) / exitPrice;
+            }
+            // Cross pairs (EUR/GBP, EUR/JPY, GBP/JPY) - simplified approximation
+            return pipSize * lotSize;
+        }
+
+        function calculate() {
+            const budget = parseFloat(document.getElementById('budget').value);
+            const pairSelect = document.getElementById('pair');
+            const pair = pairSelect.value;
+            const entryPrice = parseFloat(document.getElementById('entryPrice').value);
+            const exitPrice = parseFloat(document.getElementById('exitPrice').value);
+            const lotSize = parseInt(document.getElementById('lotType').value);
+            const lotCount = parseFloat(document.getElementById('lotCount').value);
+            const leverage = parseInt(document.getElementById('leverage').value);
+
+            if (!budget || !entryPrice || !exitPrice || !lotCount) {
+                alert('Veuillez remplir tous les champs.');
+                return;
+            }
+
+            const pipSize = getPipSize(pair);
+            const totalUnits = lotSize * lotCount;
+
+            // Calculate pips
+            let pips;
+            if (direction === 'buy') {
+                pips = (exitPrice - entryPrice) / pipSize;
+            } else {
+                pips = (entryPrice - exitPrice) / pipSize;
+            }
+
+            // Pip value in USD
+            const pipValuePerLot = getPipValuePerLot(pair, lotSize, exitPrice);
+            const totalPipValue = pipValuePerLot * lotCount;
+
+            // P&L
+            const pnl = pips * totalPipValue;
+
+            // Margin required
+            const positionValue = totalUnits * entryPrice;
+            const marginRequired = positionValue / leverage;
+
+            // ROI on budget
+            const roi = (pnl / budget) * 100;
+
+            // New balance
+            const newBalance = budget + pnl;
+
+            // Risk percentage
+            const riskPct = Math.min(Math.abs(pnl) / budget * 100, 100);
+
+            // Update display
+            const pnlClass = pnl > 0 ? 'profit' : pnl < 0 ? 'loss' : 'neutral';
+            const sign = pnl >= 0 ? '+' : '';
+
+            document.getElementById('res-pnl').textContent = sign + '$' + pnl.toFixed(2);
+            document.getElementById('res-pnl').className = 'value ' + pnlClass;
+
+            document.getElementById('res-pips').textContent = (pips >= 0 ? '+' : '') + pips.toFixed(1);
+            document.getElementById('res-pips').className = 'value ' + pnlClass;
+
+            document.getElementById('res-roi').textContent = (roi >= 0 ? '+' : '') + roi.toFixed(2) + '%';
+            document.getElementById('res-roi').className = 'value ' + pnlClass;
+
+            document.getElementById('res-margin').textContent = '$' + marginRequired.toFixed(2);
+            document.getElementById('res-margin').className = 'value neutral';
+
+            document.getElementById('res-pipval').textContent = '$' + totalPipValue.toFixed(2);
+            document.getElementById('res-pipval').className = 'value neutral';
+
+            document.getElementById('res-possize').textContent = totalUnits.toLocaleString();
+            document.getElementById('res-possize').className = 'value neutral';
+
+            document.getElementById('res-balance').textContent = '$' + newBalance.toFixed(2);
+            document.getElementById('res-balance').className = 'value ' + (newBalance >= budget ? 'profit' : 'loss');
+
+            // Risk bar
+            document.getElementById('risk-pct').textContent = riskPct.toFixed(1) + '%';
+            const riskFill = document.getElementById('risk-bar-fill');
+            riskFill.style.width = riskPct + '%';
+            if (riskPct < 5) {
+                riskFill.style.background = 'var(--accent)';
+            } else if (riskPct < 20) {
+                riskFill.style.background = '#f1c40f';
+            } else {
+                riskFill.style.background = 'var(--danger)';
+            }
+
+            // Check margin
+            if (marginRequired > budget) {
+                document.getElementById('res-margin').style.color = 'var(--danger)';
+            }
+
+            // Save to history
+            const trade = {
+                pair: pair,
+                direction: direction,
+                entry: entryPrice,
+                exit: exitPrice,
+                lots: lotCount,
+                lotSize: lotSize,
+                leverage: leverage,
+                pips: pips,
+                pnl: pnl
+            };
+            tradeHistory.push(trade);
+            localStorage.setItem('fxTradeHistory', JSON.stringify(tradeHistory));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const body = document.getElementById('history-body');
+            const empty = document.getElementById('history-empty');
+            const wrapper = document.getElementById('history-table-wrapper');
+            const summaryBar = document.getElementById('summary-bar');
+
+            if (tradeHistory.length === 0) {
+                empty.style.display = 'block';
+                wrapper.style.display = 'none';
+                summaryBar.style.display = 'none';
+                return;
+            }
+
+            empty.style.display = 'none';
+            wrapper.style.display = 'block';
+            summaryBar.style.display = 'grid';
+
+            body.innerHTML = '';
+            let totalPnl = 0;
+            let wins = 0;
+            let losses = 0;
+
+            tradeHistory.forEach((trade, i) => {
+                totalPnl += trade.pnl;
+                if (trade.pnl > 0) wins++;
+                if (trade.pnl < 0) losses++;
+
+                const pnlClass = trade.pnl > 0 ? 'profit' : trade.pnl < 0 ? 'loss' : 'neutral';
+                const dirBadge = trade.direction === 'buy'
+                    ? '<span class="badge badge-buy">BUY</span>'
+                    : '<span class="badge badge-sell">SELL</span>';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${i + 1}</td>
+                    <td>${trade.pair}</td>
+                    <td>${dirBadge}</td>
+                    <td>${trade.entry}</td>
+                    <td>${trade.exit}</td>
+                    <td>${trade.lots}</td>
+                    <td class="${pnlClass}">${trade.pips >= 0 ? '+' : ''}${trade.pips.toFixed(1)}</td>
+                    <td class="${pnlClass}">${trade.pnl >= 0 ? '+' : ''}$${trade.pnl.toFixed(2)}</td>
+                    <td><button class="btn-delete-row" onclick="deleteTrade(${i})" title="Supprimer">&times;</button></td>
+                `;
+                body.appendChild(row);
+            });
+
+            // Summary
+            document.getElementById('sum-trades').textContent = tradeHistory.length;
+            const pnlEl = document.getElementById('sum-pnl');
+            pnlEl.textContent = (totalPnl >= 0 ? '+' : '') + '$' + totalPnl.toFixed(2);
+            pnlEl.className = 's-value ' + (totalPnl > 0 ? 'profit' : totalPnl < 0 ? 'loss' : '');
+            document.getElementById('sum-wins').textContent = wins;
+            document.getElementById('sum-losses').textContent = losses;
+        }
+
+        function deleteTrade(index) {
+            tradeHistory.splice(index, 1);
+            localStorage.setItem('fxTradeHistory', JSON.stringify(tradeHistory));
+            renderHistory();
+        }
+
+        function clearHistory() {
+            if (tradeHistory.length === 0) return;
+            if (confirm('Effacer tout l\'historique des trades ?')) {
+                tradeHistory = [];
+                localStorage.setItem('fxTradeHistory', JSON.stringify(tradeHistory));
+                renderHistory();
+            }
+        }
+
+        // Init
+        renderHistory();
+    </script>
+</body>
+</html>
